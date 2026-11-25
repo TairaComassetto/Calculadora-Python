@@ -22,5 +22,6 @@ historico.json
 # Arquivos do sistema
 .DS_Store
 Thumbs.db
-calculadora.zip
- .zip
+
+# Pacotes para enviar o projeto
+*.zip
