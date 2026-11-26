@@ -1,121 +1,221 @@
-# Calculadora Python 🧮
+# 🧮 Calculadora Python
 
-Uma calculadora de terminal (CLI) feita em Python, com interface colorida usando a biblioteca [`rich`](https://github.com/Textualize/rich), histórico de operações e validação de entrada.
+Uma calculadora desenvolvida em Python, com duas opções de interface: terminal (CLI) e interface gráfica (GUI) utilizando Tkinter.
 
-## Funcionalidades
+O projeto começou como uma calculadora simples de terminal e foi evoluindo para uma aplicação com avaliação de expressões matemáticas, histórico persistente, edição de contas e testes automatizados.
 
-- Operações: soma, subtração, multiplicação, divisão, potência, raiz quadrada e porcentagem
-- Tratamento de erros (divisão por zero, raiz de número negativo, entrada inválida, resultado fora de faixa)
-- Cada operação pergunta os números de forma específica, uma pergunta por vez (ex: "Qual é a base?", "E o expoente?")
-- Histórico de cálculos salvo automaticamente em disco, mantido entre execuções
-- Interface em terminal com tabelas e cores (via `rich`)
-- Encerramento tratado com Ctrl+C, sem exibir erros
+O objetivo também é praticar conceitos importantes de desenvolvimento, como organização de código, separação de responsabilidades, tratamento de erros e testes.
 
-## Como instalar
+## ✨ Funcionalidades
 
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/TairaComassetto/Calculadora-Python.git
-   cd Calculadora-Python
-   ```
+- **Duas interfaces:** utilização pelo terminal ou por uma interface gráfica.
+- **Operações matemáticas:** soma, subtração, multiplicação, divisão, potência, raiz quadrada e porcentagem.
+- **Expressões matemáticas:** permite realizar contas completas com operadores e parênteses, respeitando a ordem das operações.
+- **Prévia do resultado:** na interface gráfica, o resultado é atualizado conforme a expressão é digitada.
+- **Edição de expressões:** permite inserir, apagar, substituir e corrigir partes de uma conta.
+- **Histórico persistente:** os cálculos são salvos automaticamente em um arquivo JSON e permanecem disponíveis entre execuções.
+- **Reutilização de cálculos:** permite recuperar expressões e resultados anteriores pelo histórico.
+- **Validação de entradas:** identifica valores inválidos e trata situações como divisão por zero e raiz de número negativo.
+- **Formatação numérica:** aceita vírgula ou ponto como separador decimal e apresenta os resultados de forma organizada.
 
-2. (Opcional, recomendado) Crie um ambiente virtual:
-   ```bash
-   python -m venv .venv
-   .venv\Scripts\activate   # Windows
-   source .venv/bin/activate  # Linux/Mac
-   ```
+## 🖥️ Interfaces
 
-3. Instale as dependências:
-   ```bash
-   pip install -r requirements.txt
-   ```
+O projeto oferece duas formas de utilização.
 
-## Como executar
+### Terminal (CLI)
+
+Interface desenvolvida com a biblioteca [Rich](https://github.com/Textualize/rich), que permite apresentar menus, tabelas e mensagens coloridas no terminal.
+
+### Interface gráfica (GUI)
+
+Interface desenvolvida com Tkinter, com tema escuro, teclado de operações, edição de expressões, prévia de resultados e tela de histórico.
+
+## 🛠️ Tecnologias utilizadas
+
+- **Python:** linguagem principal do projeto.
+- **Tkinter:** desenvolvimento da interface gráfica.
+- **Rich:** apresentação e formatação da interface no terminal.
+- **JSON:** armazenamento dos registros do histórico.
+- **Pytest:** execução dos testes automatizados.
+- **Git e GitHub:** controle de versão e gerenciamento do projeto.
+
+## ⚙️ Instalação
+
+### 1. Clone o repositório
+
+```bash
+git clone https://github.com/TairaComassetto/Calculadora-Python.git
+cd Calculadora-Python
+```
+
+### 2. Crie um ambiente virtual
+
+```bash
+python -m venv .venv
+```
+
+Ative o ambiente virtual:
+
+**Windows (PowerShell):**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS:**
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Instale as dependências
+
+```bash
+pip install -r requirements.txt
+```
+
+O Tkinter normalmente já acompanha as instalações do Python para Windows e macOS. Em algumas distribuições Linux, pode ser necessário instalá-lo separadamente.
+
+No Ubuntu/Debian:
+
+```bash
+sudo apt install python3-tk
+```
+
+## ▶️ Como executar
+
+### Abrir o menu de seleção
+
+Para escolher entre a interface de terminal e a interface gráfica:
 
 ```bash
 python main.py
 ```
 
-## Como rodar os testes
+O programa apresentará as opções:
+
+- `1` - Terminal
+- `2` - Interface gráfica
+
+### Executar diretamente pelo terminal
+
+Caso queira abrir somente a versão CLI:
+
+```bash
+python terminal.py
+```
+
+## 🧪 Testes automatizados
+
+O projeto utiliza Pytest para verificar o funcionamento das operações, validações, histórico, edição de expressões, interfaces e outros componentes.
+
+Instale as dependências de desenvolvimento:
 
 ```bash
 pip install -r requirements-dev.txt
+```
+
+Execute todos os testes:
+
+```bash
 pytest -v
 ```
 
-## Estrutura do projeto
+## 📁 Estrutura do projeto
 
-```
-├── main.py                    # Interface de terminal (toda a entrada e saída de dados)
-├── calculo.py                 # Lógica matemática pura, sem entrada/saída
-├── historico.py                # Armazenamento e persistência do histórico (JSON)
-├── utils.py                   # Funções auxiliares (formatação, pausas)
-├── historico.json              # Gerado automaticamente; não versionado (está no .gitignore)
+```text
+Calculadora-Python/
+│
+├── interface/
+│   ├── __init__.py
+│   ├── gui.py
+│   ├── historico_view.py
+│   ├── tema.py
+│   └── dica.py
+│
 ├── tests/
-│   ├── test_calculo.py        # Testes das operações e da validação
-│   ├── test_historico.py      # Testes do histórico e da persistência em JSON
-│   ├── test_utils.py          # Testes das funções de formatação
-│   └── test_consistencia.py   # Garante que PERGUNTAS bate com a ariedade de cada operação
+│   ├── gui/
+│   │   ├── test_gui_calculo.py
+│   │   ├── test_gui_display.py
+│   │   ├── test_gui_edicao.py
+│   │   ├── test_gui_historico.py
+│   │   ├── test_gui_reutilizar.py
+│   │   └── test_gui_teclado.py
+│   │
+│   ├── conftest.py
+│   ├── test_calculo.py
+│   ├── test_consistencia.py
+│   ├── test_editor.py
+│   ├── test_expressao.py
+│   ├── test_historico.py
+│   ├── test_importacao.py
+│   ├── test_main.py
+│   ├── test_preparo_da_conta.py
+│   ├── test_terminal.py
+│   └── test_utils.py
+│
+├── calculo.py
+├── editor.py
+├── expressao.py
+├── historico.py
+├── main.py
+├── preparo_da_conta.py
+├── terminal.py
+├── utils.py
+│
+├── .gitattributes
+├── .gitignore
+├── LICENSE
 ├── pytest.ini
 ├── requirements.txt
-├── requirements-dev.txt       # Dependências extras para desenvolvimento (inclui pytest)
-├── LICENSE
+├── requirements-dev.txt
 └── README.md
 ```
 
-### Arquitetura
+O arquivo `historico.json` é criado automaticamente para armazenar os cálculos e não precisa ser adicionado ao repositório.
 
-O projeto separa a lógica da interface. `calculo.py` não lê do teclado nem imprime na tela: recebe números, devolve números e levanta exceções. Quem cuida das perguntas, das mensagens e da apresentação é o `main.py`.
+## 🧩 Organização do código
 
-Essa separação facilita testar os cálculos sem simular entrada do usuário, e permite reaproveitar `calculo.py` e `historico.py` numa futura interface gráfica sem alteração alguma.
+O projeto foi dividido em módulos para manter cada parte responsável por uma função específica.
 
-A persistência do histórico também fica dentro de `historico.py`: a classe `Historico` salva e carrega o `historico.json` sozinha, então qualquer interface que a use (terminal ou, futuramente, GUI) ganha isso automaticamente, sem precisar repetir a lógica de arquivo.
+| Arquivo | Responsabilidade |
+|---|---|
+| `main.py` | Ponto de entrada e seleção da interface. |
+| `terminal.py` | Entrada, saída e funcionamento da calculadora no terminal. |
+| `calculo.py` | Operações matemáticas e validação numérica. |
+| `expressao.py` | Interpretação e avaliação de expressões matemáticas. |
+| `editor.py` | Edição e manipulação das expressões digitadas. |
+| `preparo_da_conta.py` | Preparação e tratamento das expressões antes do cálculo. |
+| `historico.py` | Gerenciamento e persistência do histórico em JSON. |
+| `utils.py` | Funções auxiliares de formatação e organização. |
+| `interface/gui.py` | Interface gráfica principal. |
+| `interface/historico_view.py` | Exibição e interação com o histórico na interface gráfica. |
+| `interface/tema.py` | Definição das cores e fontes da interface. |
+| `interface/dica.py` | Componente de dicas flutuantes (tooltips). |
 
-## Menu
+Essa organização permite separar a lógica matemática das interfaces, facilitando a manutenção, os testes e a evolução do projeto.
 
-| Opção | Operação          |
-|-------|--------------------|
-| 1     | Somar              |
-| 2     | Subtrair           |
-| 3     | Multiplicar        |
-| 4     | Dividir            |
-| 5     | Potência           |
-| 6     | Raiz Quadrada      |
-| 7     | Porcentagem        |
-| 8     | Ver Histórico      |
-| 9     | Limpar Histórico   |
-| 0     | Sair               |
+## 📌 Aprendizados
 
-## Exemplo de uso
+Durante o desenvolvimento deste projeto, foram trabalhados conceitos como:
 
-```
-Vamos calcular?
+- Lógica de programação e operações matemáticas.
+- Funções, classes e programação orientada a objetos.
+- Organização de módulos e separação de responsabilidades.
+- Manipulação de arquivos e persistência de dados com JSON.
+- Tratamento de exceções e validação de entradas.
+- Desenvolvimento de interfaces com Tkinter.
+- Criação e execução de testes automatizados com Pytest.
+- Controle de versão utilizando Git e GitHub.
 
-Escolha uma opção: 1
-Qual é o primeiro número? 10
-E o segundo? 5
-Resultado: 10 + 5 = 15
+## 🚀 Próximas melhorias
 
-Escolha uma opção: 5
-Qual é a base? 2
-E o expoente? 3
-Resultado: 2 ^ 3 = 8
+O projeto continua em desenvolvimento. Novas melhorias poderão ser implementadas conforme a evolução dos estudos e a identificação de oportunidades de aprimoramento.
 
-Escolha uma opção: 6
-De qual número você quer a raiz quadrada? 16
-Resultado: √(16) = 4
-```
+## 📄 Licença
 
-## Melhorias futuras
+Este projeto está disponível sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE) para mais informações.
 
-- [ ] Interface gráfica com Tkinter, reaproveitando a camada de cálculo
-- [x] Separar a lógica de cálculo da interface de usuário
-- [x] Refatorar histórico para evitar estado global
-- [x] Adicionar suporte a mais operações (potência, raiz, porcentagem)
-- [x] Adicionar testes automatizados (`pytest`)
-- [x] Persistir histórico em arquivo (JSON) entre execuções
+---
 
-## Licença
-
-Este projeto está sob a licença [MIT](LICENSE).
+Desenvolvido por **Tairã Comassetto** como parte dos estudos em Engenharia de Software e desenvolvimento com Python.
