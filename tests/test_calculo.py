@@ -11,7 +11,7 @@ from calculo import (
     porcentagem,
     potencia,
     raiz_quadrada,
-    somar,
+    soma,
     subtracao,
     validar_numero,
 )
@@ -27,9 +27,30 @@ class TestValidarNumero:
     def test_converte_textos_validos(self, texto, esperado):
         assert validar_numero(texto) == esperado
 
-    @pytest.mark.parametrize('texto', ['', '   ', 'abc', '5,5', '1 2', 'nan', 'inf'])
+    @pytest.mark.parametrize('texto', ['', '   ', 'abc', '1 2', 'nan', 'inf', ',', ',,'])
     def test_rejeita_textos_invalidos(self, texto):
         with pytest.raises(ValueError):
+            validar_numero(texto)
+
+    @pytest.mark.parametrize('texto', ['1_000', '1__0', '_1', '١٢٣', '٣,٥', '0x10', '1e', '--5', '5-'])
+    def test_rejeita_formatos_que_o_float_do_python_aceitaria(self, texto):
+        # float('1_000') vale 1000 e float('١٢٣') vale 123: nenhum dos dois é algo que alguém digita de propósito.
+        with pytest.raises(ValueError, match='não é um número válido'):
+            validar_numero(texto)
+
+    @pytest.mark.parametrize(
+        'texto, esperado',
+        [('5,5', 5.5), ('  3,14  ', 3.14), ('-2,5', -2.5), ('0,001', 0.001), ('1,', 1.0), (',5', 0.5)],
+    )
+    def test_aceita_virgula_como_separador_decimal(self, texto, esperado):
+        # Padrão brasileiro: a tecla decimal do teclado numérico gera vírgula.
+        assert validar_numero(texto) == esperado
+
+    @pytest.mark.parametrize('texto', ['1.000,5', '1,000.5', '1,000,5', '1,5,', '1,5,5'])
+    def test_rejeita_virgula_ambigua_com_mensagem_clara(self, texto):
+        # Misturar ponto e vírgula, ou ter várias vírgulas, não permite saber
+        # se é separador decimal ou de milhar: melhor recusar do que adivinhar.
+        with pytest.raises(ValueError, match='separador decimal'):
             validar_numero(texto)
 
     def test_rejeita_numero_grande_demais(self):
@@ -41,10 +62,10 @@ class TestValidarNumero:
 class TestOperacoesBasicas:
     """Testes das quatro operações básicas."""
 
-    def test_somar(self):
-        assert somar(2, 3) == 5
-        assert somar(-1, 1) == 0
-        assert somar(2.5, 2.5) == 5.0
+    def test_soma(self):
+        assert soma(2, 3) == 5
+        assert soma(-1, 1) == 0
+        assert soma(2.5, 2.5) == 5.0
 
     def test_subtracao_respeita_a_ordem(self):
         # subtracao(a, b) -> a - b. No main.py, a pergunta "De qual número
@@ -92,6 +113,79 @@ class TestPotencia:
         # não tratado.
         with pytest.raises(ValueError):
             potencia(10.0, 1000)
+
+    def test_zero_com_expoente_negativo_levanta_erro_em_portugues(self):
+        # 0^-1 seria 1/0. Antes da correção, a mensagem vinha em inglês
+        # direto do Python ("0.0 cannot be raised to a negative power").
+        with pytest.raises(ZeroDivisionError, match='zero'):
+            potencia(0, -1)
+
+    def test_zero_com_expoente_zero_ou_positivo_funciona(self):
+        assert potencia(0, 2) == 0
+        assert potencia(0, 0) == 1
+
+
+class TestResultadoForaDeFaixa:
+    """Resultados infinitos devem virar ValueError, nunca vazar para a interface.
+
+    Antes da correção, algo como 1e308 * 1e308 retornava 'inf', e o
+    formatar_numero() quebrava o programa com OverflowError ao tentar
+    exibir o resultado. Além disso, 'inf' também não é um valor JSON válido,
+    então poderia corromper o histórico salvo em disco.
+    """
+
+    @pytest.mark.parametrize(
+        'funcao, argumentos',
+        [
+            (soma, (1e308, 1e308)),
+            (subtracao, (-1e308, 1e308)),
+            (multiplicacao, (1e200, 1e200)),
+            (divisao, (1e308, 1e-308)),
+            (porcentagem, (1e308, 1e308)),
+        ],
+    )
+    def test_resultado_infinito_levanta_value_error(self, funcao, argumentos):
+        with pytest.raises(ValueError, match='grande demais'):
+            funcao(*argumentos)
+
+    def test_valores_grandes_mas_representaveis_continuam_funcionando(self):
+        assert soma(1e308, 1) == 1e308
+        assert multiplicacao(1e100, 1e100) == 1e200
+
+
+class TestEntradasNaoFinitas:
+    """A interface nunca envia nan/inf (validar_numero os rejeita), mas as funções
+    não podem depender disso: devem recusar com ValueError, como as demais operações."""
+
+    NAN = float('nan')
+    INF = float('inf')
+
+    @pytest.mark.parametrize(
+        'base, expoente',
+        [
+            (NAN, 2), (2, NAN), (NAN, NAN), (-2, NAN), (0, NAN),
+            (2, INF), (INF, 2), (-2, INF), (-2, -INF), (INF, 1), (-INF, 3), (INF, INF),
+            # infinito na entrada, mesmo quando a conta "fecharia" em um número finito:
+            (INF, 0), (INF, -1), (1, INF), (0.5, INF), (2, -INF), (0, INF), (0, -INF), (-1, INF),
+        ],
+    )
+    def test_potencia_com_nan_ou_infinito_levanta_value_error(self, base, expoente):
+        with pytest.raises(ValueError, match='não é um número válido'):
+            potencia(base, expoente)
+
+    def test_raiz_de_nan_levanta_value_error(self):
+        with pytest.raises(ValueError, match='não é um número válido'):
+            raiz_quadrada(self.NAN)
+
+    def test_raiz_de_infinito_levanta_value_error(self):
+        with pytest.raises(ValueError, match='grande demais'):
+            raiz_quadrada(self.INF)
+
+    def test_casos_normais_continuam_iguais(self):
+        assert potencia(2, 10) == 1024
+        assert potencia(-2, 3) == -8
+        assert potencia(2, -1) == 0.5
+        assert raiz_quadrada(2) == pytest.approx(1.4142135623730951)
 
 
 class TestRaizQuadrada:
